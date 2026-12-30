@@ -1,3 +1,9 @@
+## Prediction audit · portfolio build
+
+Run `npm ci` and `npm run dev` with Node 24. Click **Audit predictions** or open `/analysis/index.html`. Paste a CSV with one row per image, using the header id,actual,predicted. This report computes accuracy, per-class recall, confusion counts and repeated IDs. Choose **Try an example** for a reproducible test input. The new tool works locally and exports measured results as JSON. The preloaded dashboard and scenario flows are illustrative.
+
+Only the first prediction for each ID counts. This simple CSV format excludes commas inside fields. Class errors alone do not establish tampering. Run `node --test tests/measure.test.mjs` and `npm run build` to verify.
+
 # 🛡️ VisionGuard AI
 ### Trustworthy Computer Vision Integrity Assurance Platform
 **Problem Statement PS 26228**

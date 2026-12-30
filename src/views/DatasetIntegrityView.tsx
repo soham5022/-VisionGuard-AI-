@@ -3,8 +3,6 @@ import { useAudit } from '../context/AuditContext';
 import { 
   Database, 
   Upload, 
-  FileArchive, 
-  FileSpreadsheet, 
   AlertTriangle, 
   CheckCircle2, 
   Search, 
@@ -33,7 +31,7 @@ interface DatasetIntegrityViewProps {
 }
 
 export const DatasetIntegrityView: React.FC<DatasetIntegrityViewProps> = ({ onNavigate }) => {
-  const { currentScenario, samples, addUploadedSample, setSelectedEvidenceSample } = useAudit();
+  const { currentScenario, samples, setSelectedEvidenceSample } = useAudit();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRiskFilter, setSelectedRiskFilter] = useState<string>('all');
@@ -61,34 +59,15 @@ export const DatasetIntegrityView: React.FC<DatasetIntegrityViewProps> = ({ onNa
     });
   }, [samples, searchQuery, selectedRiskFilter, selectedClassFilter, selectedManipulationFilter]);
 
-  // Handle Mock/Real Upload
+  const inspect = (file?: File) => {
+    if (file) window.dispatchEvent(new CustomEvent('measure-input', { detail: file }))
+  }
   const handleDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-      const file = e.dataTransfer.files[0];
-      addUploadedSample({
-        imageName: file.name,
-        fileSizeKb: +(file.size / 1024).toFixed(1),
-        classLabel: stats.classDistribution[0].className,
-        manipulationIndicator: 'None',
-        risk: 'Low'
-      });
-    }
-  };
-
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      addUploadedSample({
-        imageName: file.name,
-        fileSizeKb: +(file.size / 1024).toFixed(1),
-        classLabel: stats.classDistribution[0].className,
-        manipulationIndicator: 'None',
-        risk: 'Low'
-      });
-    }
-  };
+    e.preventDefault()
+    setIsDragOver(false)
+    inspect(e.dataTransfer.files[0])
+  }
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => inspect(e.target.files?.[0])
 
   const handleOpenEvidence = (sample: DatasetSample) => {
     setSelectedEvidenceSample(sample);
@@ -136,10 +115,10 @@ export const DatasetIntegrityView: React.FC<DatasetIntegrityViewProps> = ({ onNa
         </div>
         <div>
           <h3 className="text-sm font-bold text-white">
-            Drag &amp; Drop Image Dataset Archive or CSV Annotations
+            Drag &amp; Drop prediction CSV · id,actual,predicted
           </h3>
           <p className="text-xs text-vg-muted mt-1">
-            Supports ZIP archives of images, Tarballs (.tar.gz), CSV metadata labels, or individual PNG/JPEG sensor frames.
+            One row per prediction. Upload a CSV to review accuracy, recall and repeated image IDs.
           </p>
         </div>
 
@@ -147,18 +126,6 @@ export const DatasetIntegrityView: React.FC<DatasetIntegrityViewProps> = ({ onNa
           <label className="flex items-center space-x-2 bg-vg-cyan hover:bg-cyan-400 text-vg-void font-bold px-4 py-2 rounded-xl text-xs cursor-pointer transition shadow-md shadow-vg-cyan/20">
             <Upload className="w-3.5 h-3.5" />
             <span>Select Files</span>
-            <input type="file" className="hidden" onChange={handleFileUpload} accept="image/*,.zip,.csv" />
-          </label>
-
-          <label className="flex items-center space-x-2 bg-vg-card hover:bg-vg-cardElevated text-vg-text border border-vg-border px-4 py-2 rounded-xl text-xs cursor-pointer transition">
-            <FileArchive className="w-3.5 h-3.5 text-vg-blue" />
-            <span>Upload Dataset ZIP</span>
-            <input type="file" className="hidden" onChange={handleFileUpload} accept=".zip" />
-          </label>
-
-          <label className="flex items-center space-x-2 bg-vg-card hover:bg-vg-cardElevated text-vg-text border border-vg-border px-4 py-2 rounded-xl text-xs cursor-pointer transition">
-            <FileSpreadsheet className="w-3.5 h-3.5 text-vg-emerald" />
-            <span>Upload CSV Labels</span>
             <input type="file" className="hidden" onChange={handleFileUpload} accept=".csv" />
           </label>
         </div>
